@@ -1,184 +1,394 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f6fa;
+  color: #252525;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+.header {
+  background: #263b63;
+  color: white;
+  padding: 20px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header h1 {
+  font-size: 22px;
+}
+
+.header span {
+  font-size: 14px;
+  color: #dce4f2;
+}
+
+.dashboard {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.welcome {
+  margin-bottom: 25px;
+}
+
+.welcome h2 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.welcome p,
+.helper-text {
+  color: #777;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.card h3 {
+  margin-bottom: 20px;
+}
+
+.employee-card label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.employee-card select {
+  width: 100%;
+  max-width: 400px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.employee-info {
+  margin-top: 20px;
+  line-height: 2;
+}
+
+.attendance-status {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.attendance-status span {
+  color: #888;
+}
+
+.attendance-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.attendance-actions button {
+  flex: 1;
+  padding: 13px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.check-in-btn {
+  background: #25845c;
+}
+
+.check-out-btn {
+  background: #263b63;
+}
+
+.attendance-actions button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.helper-text {
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+.error {
+  color: #d32f2f;
+}
+
+
+.upload-card {
+  margin-top: 20px;
+}
+
+.upload-card > p {
+  color: #777;
+  margin-bottom: 15px;
+}
+
+.upload-card input[type="file"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.photo-preview {
+  margin-top: 15px;
+}
+
+.photo-preview img {
+  width: 100%;
+  max-width: 300px;
+  max-height: 250px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.cancel-btn {
+  background: #777;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 13px;
+  flex: 1;
+  cursor: pointer;
+}
+
+.upload-card button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* General layout */
+.app {
+  min-height: 100vh;
+  background: #f4f6fa;
+  color: #263247;
+  font-family: Arial, sans-serif;
+}
+
+.dashboard {
+  width: 90%;
+  max-width: 1100px;
+  margin: 32px auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 5%;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 22px;
+  color: #243b5a;
+}
+
+.header span {
+  color: #52647c;
+}
+
+/* Welcome section */
+.welcome {
   margin-bottom: 24px;
-
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
 }
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
+.welcome h2 {
+  margin-bottom: 8px;
+  color: #243b5a;
 }
 
-#center {
+.welcome p {
+  color: #64748b;
+}
+
+/* Cards */
+.card {
+  margin-bottom: 24px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(30, 50, 80, 0.04);
+}
+
+.card h2,
+.card h3 {
+  margin-top: 0;
+  color: #243b5a;
+}
+
+/* Forms */
+form {
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  gap: 10px;
 }
 
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+label {
+  margin-top: 8px;
+  color: #34445c;
+  font-weight: 600;
+  font-size: 14px;
 }
 
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
-}
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
+input,
+select {
   width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #263247;
+  font-size: 14px;
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
+input::placeholder {
+  color: #94a3b8;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: #5285c5;
+  box-shadow: 0 0 0 3px rgba(82, 133, 197, 0.15);
+}
+
+/* Buttons */
+button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #315f96;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+button:hover {
+  background: #244a78;
+}
+
+button:disabled {
+  background: #a8b6c8;
+  cursor: not-allowed;
+}
+
+/* Login page */
+.app > .dashboard:has(.card form) {
+  max-width: 420px;
+  margin: 80px auto;
+}
+
+.app > .dashboard:has(.card form) .card {
+  padding: 32px;
+}
+
+.app > .dashboard:has(.card form) h1 {
+  margin-top: 0;
+  margin-bottom: 28px;
+  color: #243b5a;
+  font-size: 26px;
+}
+
+.app > .dashboard:has(.card form) h2 {
+  color: #52647c;
+  font-size: 20px;
+}
+
+/* Admin attendance table */
+.card table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+
+.card thead {
+  background: #edf3fa;
+}
+
+.card th {
+  padding: 14px 16px;
+  color: #344b68;
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 1px solid #dce5ef;
+}
+
+.card td {
+  padding: 14px 16px;
+  color: #475569;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.card tbody tr:hover {
+  background: #f7faff;
+}
+
+.card tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Status messages */
+.error {
+  color: #c03939;
+  font-size: 14px;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 600px) {
+  .dashboard {
+    width: 94%;
+    margin: 20px auto;
   }
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+  .header {
+    flex-wrap: wrap;
+    padding: 16px 4%;
   }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+
+  .header h1 {
+    font-size: 18px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .app > .dashboard:has(.card form) {
+    margin: 40px auto;
+  }
+
+  .app > .dashboard:has(.card form) .card {
+    padding: 22px;
   }
 }
