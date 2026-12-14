@@ -1,11 +1,10 @@
-
 import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  OneToMany
+  OneToMany,
 } from 'typeorm';
 
 import { Attendance } from '../../attendances/entities/attendance.entity.js';
@@ -52,5 +51,12 @@ export class Employee {
   updatedAt: Date;
 
   @OneToMany(() => Attendance, (attendance) => attendance.employee)
-attendances: Attendance[];
+  attendances: Attendance[];
+
+  @Column({
+    name: 'password_hash',
+    length: 255,
+    select: false,
+  })
+  passwordHash: string;
 }

@@ -1,10 +1,4 @@
-
-import {
-  IsDateString,
-  IsEnum,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsDateString, IsEnum, IsOptional, IsString } from 'class-validator';
 
 import { AttendanceType } from '../entities/attendance.entity.js';
 

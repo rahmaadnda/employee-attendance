@@ -1,10 +1,10 @@
-
 import {
   IsEmail,
   IsEnum,
   IsNotEmpty,
   IsOptional,
   IsString,
+  MinLength,
   MaxLength,
 } from 'class-validator';
 
@@ -38,4 +38,9 @@ export class CreateEmployeeDto {
   @IsOptional()
   @IsEnum(EmployeeRole)
   role?: EmployeeRole;
+
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(8)
+  password: string;
 }

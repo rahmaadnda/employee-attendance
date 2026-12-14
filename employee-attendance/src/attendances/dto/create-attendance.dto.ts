@@ -1,13 +1,13 @@
-
-import { IsEnum, IsString, IsNotEmpty } from 'class-validator';
+import { IsEnum } from 'class-validator';
 
 import { AttendanceType } from '../entities/attendance.entity.js';
 
-export class CreateAttendanceDto {
-  @IsString()
-  @IsNotEmpty()
-  employeeCode: string;
+import { Allow } from 'class-validator';
 
+export class CreateAttendanceDto {
   @IsEnum(AttendanceType)
   attendanceType: AttendanceType;
+
+  @Allow()
+  photo?: string;
 }

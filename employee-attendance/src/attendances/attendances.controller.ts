@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Post,
@@ -9,6 +8,7 @@ import {
   UploadedFile,
   UseInterceptors,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -16,9 +16,15 @@ import { diskStorage } from 'multer';
 import { extname } from 'path';
 import { randomUUID } from 'crypto';
 
+import { CurrentUser } from '@nestjs/authentication';
+
 import { AttendancesService } from './attendances.service.js';
 import { CreateAttendanceDto } from './dto/create-attendance.dto.js';
 import { AttendanceQueryDto } from './dto/attendance-query.dto.js';
+import {
+  Employee,
+  EmployeeRole,
+} from '../employees/entities/employee.entity.js';
 
 type UploadedPhoto = {
   path: string;
@@ -29,11 +35,8 @@ type UploadedPhoto = {
 
 @Controller('attendances')
 export class AttendancesController {
-  constructor(
-    private readonly attendancesService: AttendancesService,
-  ) {}
+  constructor(private readonly attendancesService: AttendancesService) {}
 
-  // Submit attendance
   @Post()
   @UseInterceptors(
     FileInterceptor('photo', {
@@ -50,31 +53,31 @@ export class AttendancesController {
     }),
   )
   async create(
+    @CurrentUser() employee: Employee,
     @Body() dto: CreateAttendanceDto,
     @UploadedFile() file: UploadedPhoto,
   ) {
+    if (employee.role !== EmployeeRole.EMPLOYEE) {
+      throw new ForbiddenException('Admins cannot submit attendance');
+    }
+
     if (!file) {
       throw new BadRequestException('Photo evidence is required');
     }
 
-    return this.attendancesService.create(dto, file.path);
+    return this.attendancesService.create(employee.id, dto, file.path);
   }
 
-  // Get all attendance records (with optional filters)
   @Get()
-  findAll(@Query() query: AttendanceQueryDto) {
-    return this.attendancesService.findAll(query);
+  findAll(
+    @CurrentUser() employee: Employee,
+    @Query() query: AttendanceQueryDto,
+  ) {
+    return this.attendancesService.findAll(employee.id, employee.role, query);
   }
 
-  // Get one attendance record by ID
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.attendancesService.findOne(id);
-  }
-
-  // Get attendance history by employee code
-  @Get('employee/:employeeCode')
-  findByEmployee(@Param('employeeCode') employeeCode: string) {
-    return this.attendancesService.findAll({ employeeCode });
+  findOne(@Param('id') id: string, @CurrentUser() employee: Employee) {
+    return this.attendancesService.findOne(id, employee.id, employee.role);
   }
 }

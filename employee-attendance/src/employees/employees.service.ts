@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   ConflictException,
@@ -11,19 +10,33 @@ import { Repository } from 'typeorm';
 import { Employee } from './entities/employee.entity.js';
 import { CreateEmployeeDto } from './dto/create-employee.dto.js';
 import { UpdateEmployeeDto } from './dto/update-employee.dto.js';
+import { PasswordHasher } from '@nestjs/authentication';
 
 @Injectable()
 export class EmployeesService {
   constructor(
     @InjectRepository(Employee)
     private readonly employeeRepository: Repository<Employee>,
+
+    private readonly passwordHasher: PasswordHasher,
   ) {}
 
   async create(createEmployeeDto: CreateEmployeeDto) {
-    const employee = this.employeeRepository.create(createEmployeeDto);
+    const { password, ...employeeData } = createEmployeeDto;
+
+    const passwordHash = await this.passwordHasher.hash(password);
+
+    const employee = this.employeeRepository.create({
+      ...employeeData,
+      passwordHash,
+    });
 
     try {
-      return await this.employeeRepository.save(employee);
+      const savedEmployee = await this.employeeRepository.save(employee);
+
+      const { passwordHash: _, ...result } = savedEmployee;
+
+      return result;
     } catch (error: unknown) {
       if (
         typeof error === 'object' &&
@@ -31,9 +44,7 @@ export class EmployeesService {
         'code' in error &&
         error.code === 'ER_DUP_ENTRY'
       ) {
-        throw new ConflictException(
-          'Employee code or email already exists',
-        );
+        throw new ConflictException('Employee code or email already exists');
       }
 
       throw error;
@@ -70,9 +81,7 @@ export class EmployeesService {
         'code' in error &&
         error.code === 'ER_DUP_ENTRY'
       ) {
-        throw new ConflictException(
-          'Employee code or email already exists',
-        );
+        throw new ConflictException('Employee code or email already exists');
       }
 
       throw error;
@@ -85,5 +94,15 @@ export class EmployeesService {
     employee.isActive = isActive;
 
     return this.employeeRepository.save(employee);
+  }
+
+  async findByEmployeeCodeWithPassword(employeeCode: string) {
+    return this.employeeRepository
+      .createQueryBuilder('employee')
+      .addSelect('employee.passwordHash')
+      .where('employee.employeeCode = :employeeCode', {
+        employeeCode,
+      })
+      .getOne();
   }
 }

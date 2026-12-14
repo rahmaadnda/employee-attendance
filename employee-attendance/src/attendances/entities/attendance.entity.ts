@@ -1,4 +1,3 @@
-
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -22,11 +21,11 @@ export class Attendance {
   @PrimaryGeneratedColumn({ type: 'bigint' })
   id: string;
 
-@ManyToOne('Employee', 'attendances', {
-  nullable: false,
-})
-@JoinColumn({ name: 'employee_id' })
-employee: Employee;
+  @ManyToOne('Employee', 'attendances', {
+    nullable: false,
+  })
+  @JoinColumn({ name: 'employee_id' })
+  employee: Employee;
 
   @Column({ name: 'attendance_date', type: 'date' })
   attendanceDate: string;

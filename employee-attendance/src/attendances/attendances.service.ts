@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   NotFoundException,
@@ -9,8 +8,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
+import {
+  Employee,
+  EmployeeRole,
+} from '../employees/entities/employee.entity.js';
 import { Attendance, AttendanceType } from './entities/attendance.entity.js';
-import { Employee } from '../employees/entities/employee.entity.js';
 import { CreateAttendanceDto } from './dto/create-attendance.dto.js';
 import { AttendanceQueryDto } from './dto/attendance-query.dto.js';
 
@@ -25,13 +27,14 @@ export class AttendancesService {
   ) {}
 
   async create(
+    employeeId: string,
     dto: CreateAttendanceDto,
     photoPath: string,
   ) {
     // find employee
     const employee = await this.employeeRepository.findOne({
       where: {
-        employeeCode: dto.employeeCode,
+        id: employeeId,
         isActive: true,
       },
     });
@@ -49,7 +52,7 @@ export class AttendancesService {
       String(now.getDate()).padStart(2, '0'),
     ].join('-');
 
-    // check if this attendance type already exists
+    // check if this attendance type already exists today
     const existingAttendance = await this.attendanceRepository.findOne({
       where: {
         employee: { id: employee.id },
@@ -75,9 +78,7 @@ export class AttendancesService {
       });
 
       if (!checkIn) {
-        throw new BadRequestException(
-          'You must check in before checking out',
-        );
+        throw new BadRequestException('You must check in before checking out');
       }
     }
 
@@ -99,73 +100,83 @@ export class AttendancesService {
         'code' in error &&
         error.code === 'ER_DUP_ENTRY'
       ) {
-        throw new ConflictException(
-          'Attendance already submitted today',
-        );
+        throw new ConflictException('Attendance already submitted today');
       }
 
       throw error;
     }
   }
 
+  async findAll(
+    employeeId: string,
+    role: EmployeeRole,
+    query: AttendanceQueryDto,
+  ) {
+    const queryBuilder = this.attendanceRepository
+      .createQueryBuilder('attendance')
+      .leftJoinAndSelect('attendance.employee', 'employee')
+      .orderBy('attendance.attendanceDate', 'DESC')
+      .addOrderBy('attendance.submittedAt', 'DESC');
 
-async findAll(query: AttendanceQueryDto) {
-  const queryBuilder = this.attendanceRepository
-    .createQueryBuilder('attendance')
-    .leftJoinAndSelect('attendance.employee', 'employee')
-    .orderBy('attendance.attendanceDate', 'DESC')
-    .addOrderBy('attendance.submittedAt', 'DESC');
+    // only admin can see other's records
+    if (role !== EmployeeRole.ADMIN) {
+      queryBuilder.andWhere('employee.id = :employeeId', { employeeId });
+    }
 
-  if (query.employeeCode) {
-    queryBuilder.andWhere(
-      'employee.employeeCode = :employeeCode',
-      { employeeCode: query.employeeCode },
-    );
+    // filter for attendance management
+    if (query.employeeCode) {
+      queryBuilder.andWhere('employee.employeeCode = :employeeCode', {
+        employeeCode: query.employeeCode,
+      });
+    }
+
+    if (query.date) {
+      queryBuilder.andWhere('attendance.attendanceDate = :date', {
+        date: query.date,
+      });
+    }
+
+    if (query.startDate) {
+      queryBuilder.andWhere('attendance.attendanceDate >= :startDate', {
+        startDate: query.startDate,
+      });
+    }
+
+    if (query.endDate) {
+      queryBuilder.andWhere('attendance.attendanceDate <= :endDate', {
+        endDate: query.endDate,
+      });
+    }
+
+    if (query.attendanceType) {
+      queryBuilder.andWhere('attendance.attendanceType = :attendanceType', {
+        attendanceType: query.attendanceType,
+      });
+    }
+
+    return queryBuilder.getMany();
   }
 
-  if (query.date) {
-    queryBuilder.andWhere(
-      'attendance.attendanceDate = :date',
-      { date: query.date },
-    );
+  async findOne(id: string, employeeId: string, role: EmployeeRole) {
+    const whereCondition =
+      role === EmployeeRole.ADMIN
+        ? { id }
+        : {
+            id,
+            employee: { id: employeeId },
+          };
+
+    const attendance = await this.attendanceRepository.findOne({
+      where: whereCondition,
+      relations: {
+        employee: true,
+      },
+    });
+
+    if (!attendance) {
+      throw new NotFoundException('Attendance record not found');
+    }
+
+    return attendance;
   }
-
-  if (query.startDate) {
-    queryBuilder.andWhere(
-      'attendance.attendanceDate >= :startDate',
-      { startDate: query.startDate },
-    );
-  }
-
-  if (query.endDate) {
-    queryBuilder.andWhere(
-      'attendance.attendanceDate <= :endDate',
-      { endDate: query.endDate },
-    );
-  }
-
-  if (query.attendanceType) {
-    queryBuilder.andWhere(
-      'attendance.attendanceType = :attendanceType',
-      { attendanceType: query.attendanceType },
-    );
-  }
-
-  return queryBuilder.getMany();
-}
-
-async findOne(id: string) {
-  const attendance = await this.attendanceRepository.findOne({
-    where: { id },
-    relations: {
-      employee: true,
-    },
-  });
-
-  if (!attendance) {
-    throw new NotFoundException('Attendance record not found');
-  }
-
-  return attendance;
-}
 }

@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Post,
@@ -6,20 +5,19 @@ import {
   Patch,
   Body,
   Param,
-  ParseIntPipe,
   ParseBoolPipe,
 } from '@nestjs/common';
 
 import { EmployeesService } from './employees.service.js';
 import { CreateEmployeeDto } from './dto/create-employee.dto.js';
 import { UpdateEmployeeDto } from './dto/update-employee.dto.js';
+import { Public } from '@nestjs/authentication';
 
 @Controller('employees')
 export class EmployeesController {
-  constructor(
-    private readonly employeesService: EmployeesService,
-  ) {}
+  constructor(private readonly employeesService: EmployeesService) {}
 
+  @Public()
   @Post()
   create(@Body() createEmployeeDto: CreateEmployeeDto) {
     return this.employeesService.create(createEmployeeDto);

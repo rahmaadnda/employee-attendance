@@ -8,9 +8,7 @@ import { AttendancesController } from './attendances.controller.js';
 import { AttendancesService } from './attendances.service.js';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Attendance, Employee]),
-  ],
+  imports: [TypeOrmModule.forFeature([Attendance, Employee])],
   controllers: [AttendancesController],
   providers: [AttendancesService],
 })
