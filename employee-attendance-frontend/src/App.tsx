@@ -34,6 +34,23 @@ function getTodayDate() {
   ].join("-");
 }
 
+function formatAttendanceTime(
+  attendances: Attendance[],
+  type: "CHECK_IN" | "CHECK_OUT",
+) {
+  const attendance = attendances.find((item) => item.attendanceType === type);
+
+  if (!attendance) {
+    return "Not yet";
+  }
+
+  return new Date(attendance.submittedAt).toLocaleTimeString("en-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
 function App() {
   const [auth, setAuth] = useState<AuthSession | null>(() => {
     const savedSession = localStorage.getItem("attendanceSession");
@@ -184,10 +201,12 @@ function App() {
     } catch (err: any) {
       console.error(err);
 
+      const errorMessage = err.response?.data?.message;
+
       setSubmitMessage(
-        err.response?.data?.message?.[0] ||
-          err.response?.data?.message ||
-          "Failed to submit attendance",
+        Array.isArray(errorMessage)
+          ? errorMessage.join(", ")
+          : errorMessage || "Failed to submit attendance",
       );
     } finally {
       setSubmitLoading(false);
@@ -271,8 +290,8 @@ function App() {
             <p className="error">{attendanceError}</p>
           ) : (
             <>
-              <p>Check-in: {hasCheckedIn ? "Completed" : "Not yet"}</p>
-              <p>Check-out: {hasCheckedOut ? "Completed" : "Not yet"}</p>
+              <p>Check-in: {formatAttendanceTime(attendances, "CHECK_IN")}</p>
+              <p>Check-out: {formatAttendanceTime(attendances, "CHECK_OUT")}</p>
             </>
           )}
         </section>

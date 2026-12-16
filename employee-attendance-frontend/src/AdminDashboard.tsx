@@ -77,7 +77,8 @@ function AdminDashboard({ onLogout }: AdminDashboardProps) {
         <button onClick={onLogout}>Logout</button>
       </header>
 
-      <main className="dashboard">
+      <main className="admin-dashboard">
+        
         <section className="welcome">
           <h2>Attendance Management</h2>
           <p>Monitor employee attendance records.</p>

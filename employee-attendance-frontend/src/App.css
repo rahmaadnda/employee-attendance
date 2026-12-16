@@ -392,3 +392,20 @@ button:disabled {
     padding: 22px;
   }
 }
+
+.admin-dashboard {
+  width: 95%;
+  max-width: 1600px;
+  margin: 32px auto;
+  padding: 0;
+}
+
+.admin-dashboard .card {
+  width: 100%;
+}
+
+.admin-dashboard .card table {
+  width: 100%;
+  min-width: 1000px;
+  table-layout: auto;
+}
